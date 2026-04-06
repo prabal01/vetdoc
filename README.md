@@ -1,159 +1,93 @@
-# Turborepo starter
+# Vet-Doc 🐾: Clinic OS & Pet Passport MVP
 
-This Turborepo starter is maintained by the Turborepo core team.
+Welcome to the **Vet-Doc** monorepo! This is the primary README for the MVP platform. It outlines the architecture, the technology stack, the database structure, and the operational runbook.
 
-## Using this example
+## 🚀 The Vision
+Vet-Doc is a unified platform for pet healthcare. It features:
+1. **User App (The Pet Parent Portal):** A mobile-first UI functioning as a "Digital Pet Passport" to review appointments and medical history.
+2. **Vet App (Clinic OS):** A high-density dashboard for clinical staff to manage queues, check-in patients, and write medical charting.
+3. **API Server:** An Express engine feeding real-time context to both portals.
 
-Run the following command:
+---
 
-```sh
-npx create-turbo@latest
+## 🛠 Tech Stack Overview
+
+- **Architecture:** Monorepo managed by **TurboRepo** 
+- **Frontend Core:** **React 19** + **Vite**, written in strict **TypeScript**.
+- **Styling:** **Tailwind CSS v4** seamlessly integrated.
+- **Icons:** `lucide-react`.
+- **Routing:** `react-router-dom` (V6).
+- **Backend API:** **Node.js** + **Express** using ES Modules (`"type": "module"`).
+- **Database:** **SQLite** (`sqlite3` + `sqlite` promise wrapper) used entirely for fast, synchronous MVP validation without external cloud database dependencies.
+
+---
+
+## 🗂 Directory Structure
+
+```text
+vet-doc/
+├── apps/
+│   ├── api-server/         # Express + SQLite Backend
+│   │   ├── src/
+│   │   │   ├── db.ts       # Database Schema & Seed Data
+│   │   │   └── server.ts   # REST API Endpoints & Auth logic
+│   │   └── vet-doc.db      # SQLite living database
+│   │
+│   ├── user-client/        # Pet Parent React SPA 
+│   │   └── src/
+│   │       ├── api.ts      # Fetchers abstracting API layer
+│   │       ├── App.tsx     # Router & Layout Shell
+│   │       └── pages/      # Route-level components
+│   │
+│   └── vet-client/         # Clinic OS React SPA
+│       └── src/
+│           ├── api.ts      # Fetchers & Sync abstractions
+│           └── App.tsx     # Monolithic Dashboard with RBAC logic
+│
+├── DESIGN_SYSTEM.md        # The visual identity standard and CSS variables
+└── GEMINI.md               # High-level product vision tracker
 ```
 
-## What's inside?
+---
 
-This Turborepo includes the following packages/apps:
+## 🔐 Role-Based Access Control (RBAC) Workflow
 
-### Apps and Packages
+The Vet App (`apps/vet-client`) utilizes strict client-and-server RBAC configurations utilizing the `staff` table.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+- **Receptionist (Front Desk):** `mike@vetdoc.com`
+  - **Permissions:** Manage the Live Queue, Check-in patients, clear No-Shows, finalize Billing (Completed).
+  - **Restrictions:** Hard-locked out of opening Electronic Health Record (EHR) charts.
+- **Veterinarian (Cabin):** `sarah@vetdoc.com`
+  - **Permissions:** Queue auto-filters to focus *only* on "Checked-in" and "In-consultation" patients. Full write-access to Medical History.
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+**Auto-Sync Mechanism:** The Vet App fetches the queue payload every 5 seconds so that the Front Desk Check-ins slide onto the Vet's iPad inside the cabin without manual refreshing.
 
-### Utilities
+---
 
-This Turborepo has some additional tools already setup for you:
+## 电脑 How to Run Locally
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+You must spin up the three micro-applications concurrently to test the full data loop:
 
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+### 1. Boot the API Server
+Provides the `localhost:3001/api` endpoints and handles the SQLite DB.
+```bash
+cd apps/api-server
+npm install
+npm run dev # (Runs `tsx watch src/server.ts`)
 ```
 
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+### 2. Boot the Pet Parent Portal
+```bash
+cd apps/user-client
+npm install
+npm run dev # (Spins up Vite on port 5173/5174)
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+### 3. Boot the Clinic OS
+```bash
+cd apps/vet-client
+npm install
+npm run dev # (Spins up Vite on port 5174/5175)
 ```
 
-Without global `turbo`:
-
-```sh
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
-
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+> **Testing Tip:** Open two browser windows for the Vet App. Log into one as `mike@vetdoc.com` (Receptionist) and the other as `sarah@vetdoc.com` (Vet) to test the live-syncing workflow!
