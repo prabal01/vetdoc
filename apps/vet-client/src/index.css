@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #4A7C59;
+  --color-brand-navy: #001F3F;
+  --color-brand-sky: #7FB3D5;
+  --color-brand-amber: #F39C12;
+  --font-sans: "Inter", sans-serif;
+  --font-heading: "Outfit", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-brand-navy font-sans antialiased;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+  }
+}
+
+@layer components {
+  .vet-sidebar {
+    @apply bg-brand-navy text-white min-h-screen p-4 flex flex-col gap-4;
+  }
+}
